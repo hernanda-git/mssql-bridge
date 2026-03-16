@@ -1,0 +1,43 @@
+---
+description: When user asks about database content in natural language, use this bridge to run SQL and return results
+---
+
+# mssql-bridge — Natural language to SQL
+
+When the user asks about data in their database in plain language (e.g. "tell me which users have admin permission", "list all orders from last week"), use this project to return a good result.
+
+## Separate prompts (efficiency)
+
+- **Schema prompt** (e.g. "pull schema", "refresh schema for this database"):  
+  Run from this project root: `npm run schema:pull`.  
+  This creates or updates `schema/<DatabaseName>/` (one folder per database, name from your .env). Do **not** run queries in the same prompt; schema pull only.
+
+- **Query prompt** (e.g. "which users have admin permission"):  
+  Do **not** run `schema:pull`. Use the **existing** schema folder (see below) to generate SQL, then run the query.
+
+## For query prompts: use the schema folder
+
+1. **Schema location**  
+   Schema is under `mssql-bridge/schema/<DatabaseName>/`. The folder name is the sanitized database name from `.env` (e.g. `DB_NAME` or the Initial Catalog from `DB_CONNECTION_STRING`). If in doubt, list `mssql-bridge/schema/` to see which database folder exists.
+
+2. **Read before writing SQL**  
+   - Open `mssql-bridge/schema/<DatabaseName>/INSTRUCTIONS.md` for an overview of tables and quick reference.  
+   - Open the relevant table JSON file(s) (e.g. `dbo.Users.json`) in that folder for exact columns and types.
+
+3. **Generate SQL**  
+   Write a single **read-only** `SELECT` query using those table/column names.
+
+4. **Execute and show result**  
+   Run from this project root:  
+   `npm run query -- "<your SELECT query>"`  
+   Show the user the JSON result (or a short summary if it's large).
+
+## Project location
+
+- Root: `mssql-bridge/` (same folder as this rule).
+- Requires `.env` with `DB_CONNECTION_STRING` or `DB_HOST` / `DB_USER` / `DB_PASS` / `DB_NAME`.
+- If no schema folder exists yet, tell the user to run schema pull in a separate prompt first (e.g. "Pull schema first: run `npm run schema:pull` in mssql-bridge.").
+
+## Safety
+
+- For natural-language questions, generate **SELECT only** (no INSERT/UPDATE/DELETE/DDL) unless the user explicitly asks to modify data.

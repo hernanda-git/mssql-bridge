@@ -1,0 +1,14 @@
+{
+  "name": "mssql-bridge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "query": "node src/cli.js",
+    "schema": "node src/schema.js",
+    "schema:pull": "node src/schema-pull.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "mssql": "^11.0.1"
+  }
+}
